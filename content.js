@@ -67,11 +67,14 @@
 
   // 어제 날짜 기준 출근/기본 퇴근 시간 조회
   const getTodayWorkTime = () => {
+    // const yesterday = new Date(today);
+    // yesterday.setDate(today.getDate() - 1);
+    // const dd = String(yesterday.getDate()).padStart(2, '0');
+    // const mm = String(yesterday.getMonth() + 1).padStart(2, '0');
+
     const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(today.getDate() - 1);
-    const mm = padZero(yesterday.getMonth() + 1);
-    const dd = padZero(yesterday.getDate());
+    const mm = padZero(today.getMonth() + 1);
+    const dd = padZero(today.getDate());
     const target = `${mm}/${dd}`;
     const row = getRows().find(r => r.querySelector(SELECTORS.FULL_DATE)?.textContent.trim().startsWith(target));
     if (!row) return { startTime: '', baseEndTime: '' };
@@ -81,7 +84,10 @@
     const [h, min] = start.split(':').map(Number);
     const d = new Date();
     d.setHours(h + 9, min);
-    const baseEnd = `${padZero(d.getHours())}:${padZero(d.getMinutes())}`;
+    let baseEnd = '';
+    if (!isNaN(d.getTime())) {
+      baseEnd = `${padZero(d.getHours())}:${padZero(d.getMinutes())}`;
+    }
     return { startTime: start, baseEndTime: baseEnd };
   };
 
@@ -91,6 +97,7 @@
 
   // 퇴근 시간(문자열) 계산
   const calcEndTime = baseEnd => {
+    if (baseEnd === '') return baseEnd;
     const [h, m] = baseEnd.split(':').map(Number);
     const d = new Date();
     d.setHours(h, m);
