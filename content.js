@@ -43,8 +43,10 @@
   // 이번 달 평일 기준 총 근무 분 계산
   const getWorkMins = () => {
     const today = new Date();
-    const year = today.getFullYear();
-    const monthStart = new Date(year, today.getMonth(), 1);
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+    const year = yesterday.getFullYear();
+    const monthStart = new Date(year, yesterday.getMonth(), 1);
     return (
       getRows().filter(row => {
         const cell = row.querySelector(SELECTORS.DATE_CELLS);
@@ -52,7 +54,7 @@
         const match = cell.textContent.trim().match(/(\d{2})\/(\d{2})/);
         if (!match) return false;
         const rowDate = new Date(year, +match[1] - 1, +match[2]);
-        return rowDate >= monthStart && rowDate <= today;
+        return rowDate >= monthStart && rowDate <= yesterday;
       }).length * WORK_MINUTES_PER_DAY
     );
   };
