@@ -1,17 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Hello World Overlay",
-  "version": "1.0",
-  "description": "화면 오른쪽 위에 Hello World를 표시하는 확장 프로그램",
-  "action": {
-    "default_icon": "icon.png"
-  },
-  "permissions": ["activeTab"],
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "js": ["content.js"],
-      "css": ["styles.css"]
-    }
-  ]
+  "name": "Work Time",
+  "version": "2.0",
+  "description": "KING OF TIME 근무 현황과 예상 퇴근 시간, 타임카드 가상 계산",
+  "action": {"default_icon":"icon.png","default_popup":"popup.html","default_title":"Work Time"},
+  "host_permissions":["https://s3.ta.kingoftime.jp/*"],
+  "permissions":["storage"],
+  "background":{"service_worker":"worker.js"},
+  "content_security_policy":{"extension_pages":"script-src 'self'; object-src 'none'; connect-src https://s3.ta.kingoftime.jp; form-action 'none'; base-uri 'none'; img-src 'self'"},
+  "content_scripts":[{"matches":["https://s3.ta.kingoftime.jp/admin*"],"js":["content.js","bridge.js"],"css":["styles.css"]}]
 }

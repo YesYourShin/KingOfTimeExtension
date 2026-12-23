@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>Work Time</title>
+<link rel="stylesheet" href="popup.css"><script defer src="content.js"></script><script defer src="popup.js"></script></head>
+<body>
+<header><strong><i></i>Work Time</strong><select class="wt-language" aria-label="언어 / 言語"><option value="ko">한국어</option><option value="ja">日本語</option></select><button id="refresh">새로고침 ↻</button></header>
+<main>
+<form hidden id="login" method="post" autocomplete="off">
+<h1><span data-wt="로그인">로그인</span></h1><p>KING OF TIME · s3.ta.kingoftime.jp</p>
+<label><span data-wt="아이디">아이디</span><input id="user" required autocapitalize="none" spellcheck="false"></label>
+<label><span data-wt="비밀번호">비밀번호</span><input id="pass" type="password" autocomplete="off" required></label>
+<button id="submit"><span data-wt="로그인">로그인</span></button>
+<small><span data-wt="비밀번호는 저장하지 않습니다. 사이트 세션이 유효한 동안 로그인이 유지됩니다.">비밀번호는 저장하지 않습니다. 사이트 세션이 유효한 동안 로그인이 유지됩니다.</span></small>
+</form>
+<section hidden id="dashboard">
+<article>
+  <div class="datebar"><div id="date"></div><span id="remainingDays"></span><button id="resetEnd" type="button"><span data-wt="초기화">초기화</span></button></div>
+  <div class="times">
+    <div><span id="startLabel" data-wt="출근 시간">출근 시간</span><input id="start" aria-labelledby="startLabel" type="text" disabled autocomplete="off" spellcheck="false"></div>
+    <div><span id="endLabel" data-wt="예상 퇴근 시간">예상 퇴근 시간</span>
+      <input id="end" aria-labelledby="endLabel" type="text" value="--:--" disabled autocomplete="off" spellcheck="false">
+      <output id="endDelta" for="end" aria-live="polite" hidden></output>
+    </div>
+  </div>
+</article>
+
+<h2><span data-wt="월간">월간</span><small><span data-wt="남은 유급휴가">남은 유급휴가</span> <b id="paidLeave"></b></small></h2>
+<dl>
+<div class=""><dt><span data-wt="기준 근무시간">기준 근무시간</span></dt><dd class="calc" id="monthBaseCalc"><span data-wt="타임카드 기준">타임카드 기준</span></dd><dd id="monthBase"></dd></div>
+<div><dt data-wt="어제까지 근무 시간"></dt><dd class="calc"></dd><dd id="yesterdayHours"></dd></div>
+<div><dt data-wt="실 근무 시간"></dt><dd class="calc"></dd><dd id="beforeCredit"></dd></div>
+<div class="credit"><dt id="leaveCount"></dt><dd id="credit"></dd></div>
+<div class=""><dt><span data-wt="실제 총 근무시간">실제 총 근무시간</span></dt><dd class="calc" id="monthActualCalc"></dd><dd id="monthActual"></dd></div>
+
+<div class=""><dt><span data-wt="필요 근무시간">필요 근무시간</span></dt><dd class="calc" id="monthRequiredCalc"></dd><dd id="monthRequired"></dd></div>
+<div class=""><dt><span data-wt="누적 차이">누적 차이</span></dt><dd class="calc" id="balanceCalc"></dd><dd id="balance"></dd></div>
+</dl>
+<h2><span data-wt="오늘">오늘</span><a id="missingLink" href="#missing" hidden></a></h2>
+<dl>
+<div class=""><dt><span data-wt="오늘 증감">오늘 증감</span></dt><dd class="calc"></dd><dd id="todayDelta"></dd></div>
+<div class="projected"><dt><span data-wt="예상 누적 차이">예상 누적 차이</span></dt><dd class="calc" id="projectedCalc"></dd><dd id="projected"></dd></div>
+</dl>
+<section id="missing" hidden>
+  <h2><span id="missingTitle"></span><small id="manualSum" aria-live="polite"></small></h2>
+  <small id="missingHint"></small>
+  <div id="missingRows"></div>
+</section>
+<section id="future" hidden>
+  <h2><span data-wt="내일부터"></span><small id="futureCount"></small></h2>
+  <dl>
+    <div><dt data-wt="입력한 일정"></dt><dd class="calc"></dd><dd id="enteredMinutes"></dd></div>
+    <div><dt data-wt="월말 예상 합계"></dt><dd class="calc" id="forecastCalc"></dd><dd id="forecastTotal"></dd></div>
+    <div class="projected"><dt data-wt="월 기준 대비"></dt><dd class="calc" id="forecastDiffCalc"></dd><dd id="forecastDiff"></dd></div>
+  </dl>
+  <small id="futureHint"></small>
+  <div id="futureRows"></div>
+</section>
+<small id="updated"></small>
+</section>
+<p id="status" role="status">근무 내역 확인 중…</p>
+</main>
+<footer><button id="official">공식 로그인 페이지 열기 ↗</button><button id="logout" hidden><span data-wt="로그아웃">로그아웃</span></button></footer>
+</body></html>
