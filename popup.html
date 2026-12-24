@@ -1,8 +1,13 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><title>Work Time</title>
+<html lang="ko"><head><meta charset="utf-8"><title>KING OF TIME 勤怠管理</title>
 <link rel="stylesheet" href="popup.css"><script defer src="content.js"></script><script defer src="popup.js"></script></head>
 <body>
-<header><strong><i></i>Work Time</strong><select class="wt-language" aria-label="언어 / 言語"><option value="ko">한국어</option><option value="ja">日本語</option></select><button id="refresh">새로고침 ↻</button></header>
+<header>
+  <button id="brand" type="button" disabled><strong><i aria-hidden="true"></i><span>KING OF TIME 勤怠管理</span></strong></button>
+  <select class="wt-language" aria-label="언어 / 言語"><option value="ko">한국어</option><option value="ja">日本語</option></select>
+  <button id="refresh">새로고침 ↻</button>
+  <button id="logout" hidden><span data-wt="로그아웃">로그아웃</span></button>
+</header>
 <main>
 <form hidden id="login" method="post" autocomplete="off">
 <h1><span data-wt="로그인">로그인</span></h1><p>KING OF TIME · s3.ta.kingoftime.jp</p>
@@ -58,5 +63,5 @@
 </section>
 <p id="status" role="status">근무 내역 확인 중…</p>
 </main>
-<footer><button id="official">공식 로그인 페이지 열기 ↗</button><button id="logout" hidden><span data-wt="로그아웃">로그아웃</span></button></footer>
+<footer id="loginFooter"><button id="official">공식 로그인 페이지 열기 ↗</button></footer>
 </body></html>

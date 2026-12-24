@@ -250,10 +250,17 @@ function draw(){
   colorHours($('todayDelta'),ready?shift:0);
   colorHours($('projected'),ready?diff+shift:0);
 }
+function updateHeader(){
+  $('brand').disabled=!data;
+  $('brand').title=data?wtText('타임카드 열기 ↗'):'';
+  $('brand').setAttribute('aria-label',data?'KING OF TIME 勤怠管理 · '+$('brand').title:'KING OF TIME 勤怠管理');
+  $('loginFooter').hidden=!!data;
+  $('logout').hidden=!data;
+}
 function view(message=''){
   $('login').hidden=!!data;
-  $('dashboard').hidden=$('logout').hidden=!data;
-  setMessage('official',data?'타임카드 열기 ↗':'공식 로그인 페이지 열기 ↗');
+  $('dashboard').hidden=!data;
+  updateHeader();
   setMessage('status',message);
   if(data) draw();
 }
@@ -365,8 +372,7 @@ async function load(mode='read'){
         data=null;
         $('dashboard').hidden=true;
         $('login').hidden=true;
-        $('logout').hidden=true;
-        setMessage('official','공식 로그인 페이지 열기 ↗');
+        updateHeader();
         setMessage('status','KING OF TIME에서 로그인 상태를 확인하고 있습니다.');
         await store.remove('snapshot');
         const next=await recoverCard();
@@ -414,10 +420,11 @@ function isLoginPage(link){
   const pageId=url.searchParams.get('page_id');
   return !pageId || pageId==='/login/login_form' || pageId==='/login/saml_login';
 }
-$('official').onclick=async()=>{
-  $('official').disabled=true;
+$('brand').onclick=$('official').onclick=async event=>{
+  const button=event.currentTarget;
+  button.disabled=true;
   try {
-    const openingCard=!!data;
+    const openingCard=button.id==='brand';
     const [{card},current,tabs]=await Promise.all([
       store.get('card'),chrome.windows.getCurrent(),
       chrome.tabs.query({url:root+'*',windowType:'normal'})
@@ -439,7 +446,7 @@ $('official').onclick=async()=>{
   } catch {
     setMessage('status',data?'타임카드를 열지 못했습니다. 다시 시도해 주세요.':'로그인 페이지를 열지 못했습니다. 다시 시도해 주세요.');
   } finally {
-    $('official').disabled=false;
+    button.disabled=button.id==='brand' && !data;
   }
 };
 const messages=new Map();
@@ -452,6 +459,7 @@ setMessage('official','공식 로그인 페이지 열기 ↗');
 setMessage('status','근무 내역 확인 중…');
 bindLanguage(document.documentElement,()=>{
   for(const [id,keys] of messages)setMessage(id,keys);
+  updateHeader();
   if(data)draw();
 }).then(async()=>{
   const {plannedEnd}=await chrome.storage.local.get('plannedEnd');

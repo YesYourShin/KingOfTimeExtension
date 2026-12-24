@@ -2,6 +2,12 @@
 *{box-sizing:border-box}body{background:#26282c;margin:0;width:400px;color:#e1e3e6;font:14px "Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
 header,footer,strong{display:flex;align-items:center;justify-content:space-between}
 header,footer{background:#222428;padding:9px 20px}strong{font:700 18px Arial;gap:9px}
+#loginFooter[hidden]{display:none}
+header{white-space:nowrap}
+#brand{color:#e1e3e6;opacity:1}
+#brand strong{font-size:15px;gap:7px}#brand span{width:110px;white-space:normal;text-align:left;line-height:18px}
+#brand:enabled:hover{color:#9ad6c8;text-decoration:none}
+#logout{color:#c3c8d0;border-left:1px solid #494e56;padding-left:12px}
 i{width:18px;height:18px;border:3px solid #89cfbf;border-radius:50%;position:relative}
 i:before{content:"";position:absolute;left:5px;top:2px;width:4px;height:4px;border:solid #89cfbf;border-width:0 0 2px 2px}
 main{padding:12px 20px}button{font:inherit;font-size:12px;background:none;color:#9ad6c8;border:0;cursor:pointer;padding:4px 0}
