@@ -54,6 +54,7 @@ dd{margin:0;font-weight:bold;text-align:right}
 #manualSum{color:#abe0d0}
 #missingHint{margin:4px 0 6px}
 #futureHint{margin:6px 0;font-size:11px}
+#future dl div,dl div:has(> #targetCalc){grid-template-columns:174px 1fr 70px}
 #future .calc{font-size:11px}
 #futureRows .shiftHead{position:sticky;top:0;z-index:1}
 .shiftHead,.shiftRow{display:grid;grid-template-columns:65px 59px 59px 86px 1fr;align-items:center;gap:5px;font-size:12px;text-align:center}

@@ -9,6 +9,7 @@
 #wt-month-summary .wt-line{height:28px}
 #wt-month-summary .wt-heading+.wt-line{margin-top:6px}
 #wt-month-summary .wt-line b{font:700 15px Arial,sans-serif;color:#173b53}
+#wt-month-summary .wt-credit,#wt-month-summary .wt-credit b{color:var(--wt-positive,#16803c)}
 #wt-month-summary .wt-line:last-child{height:40px;background:#f7f9fb;margin-top:6px;border-top:1px solid #e1e8ed;font-weight:bold}
 #wt-month-summary .wt-line:last-child b{font-size:19px}
 #wt-month-summary .wt-outlook .wt-line{height:110px;margin:0;box-sizing:border-box;position:relative}

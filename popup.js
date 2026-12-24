@@ -38,7 +38,7 @@ function showEnd(plan){
   shift=plan.shift;
   $('resetEnd').disabled=!plan.changed;
   $('resetEnd').title=wtText('초기화');
-  const save=next=>{saveEnd(next);draw();};
+  const save=next=>{saveEnd(next);draw(true);};
   bindTodayTime(startInput,'start',data,plan,save);
   bindTodayTime(endInput,'end',data,plan,save);
   $('endLabel').textContent=data.actualEnd!=null?endMessage('퇴근 시간','退勤時刻'):wtText('예상 퇴근 시간');
@@ -51,17 +51,17 @@ function snapshotOf(record){
   const {today,...snapshot}=record;
   return snapshot;
 }
-function showMissing(adjustment){
+function showMissing(adjustment,keepRows){
   const rows=data.missing || [];
   $('missing').hidden=$('missingLink').hidden=!rows.length;
   if(!rows.length)return;
   $('missingLink').textContent=$('missingTitle').textContent=endMessage('근무 기록 미입력 '+rows.length+'건','勤務記録の未入力 '+rows.length+'件');
   const count=rows.filter(r=>shiftMinutes(r,r.edit)!=null).length;
   $('manualSum').textContent=endMessage(count+'건 반영','反映済み '+count+'件')+' · '+(adjustment<0?'−':'+')+fmt(adjustment);
-  $('missingHint').textContent=endMessage('시각 입력 후 Enter · 휴가 8시간 / 반차 +4시간 · 가상 계산','時刻入力後 Enter · 有給8時間 / 半休 +4時間 · 仮計算');
-  showRows($('missingRows'),rows,false);
+  $('missingHint').textContent=endMessage('Enter 또는 포커스 이동 · 휴가 8시간 / 반차 +4시간 · 가상 계산','Enter またはフォーカス移動 · 有給8時間 / 半休 +4時間 · 仮計算');
+  if(!keepRows)showRows($('missingRows'),rows,false);
 }
-function showFuture(f,actual){
+function showFuture(f,actual,keepRows){
   $('future').hidden=!data.future?.length;
   if($('future').hidden)return;
   const signed=n=>(n<0?'−':n>0?'+':'')+fmt(n);
@@ -72,9 +72,10 @@ function showFuture(f,actual){
   $('forecastDiffCalc').textContent=f.diff==null?'—':fmt(f.total)+' − '+fmt(data.monthBase);
   $('forecastDiff').textContent=f.diff==null?'—':signed(f.diff);
   colorHours($('forecastDiff'),f.diff);
-  $('futureHint').textContent=endMessage('내일부터 근무일만 표시 · 시간 입력 후 Enter','明日以降の勤務日のみ表示 · 時刻入力後 Enter')
-    +(f.credited?endMessage(' · 이미 반영된 '+fmt(f.credited)+' 제외',' · 反映済み '+fmt(f.credited)+' を除外'):'');
-  showRows($('futureRows'),data.future,true);
+  const hint=$('futureHint');
+  hint.hidden=!f.credited;
+  hint.textContent=f.credited?endMessage('이미 반영된 '+fmt(f.credited)+' 제외','反映済み '+fmt(f.credited)+' を除外'):'';
+  if(!keepRows)showRows($('futureRows'),data.future,true);
 }
 function showRows(container,rows,future){
   const labels=wtLang==='ja'?['日付','出勤','退勤','区分','反映時間']:['날짜','출근','퇴근','구분','반영 시간'];
@@ -90,7 +91,7 @@ function showRows(container,rows,future){
     row.className='shiftRow';
     const date=item.date.slice(5);
     const defaults=defaultShift(item);
-    const saved=item.edit?.type==='half'?{...item.edit,type:item.halfPeriod || 'half'}:item.edit || defaults;
+    let saved=item.edit?.type==='half'?{...item.edit,type:item.halfPeriod || 'half'}:item.edit || defaults;
     const reason=item.arrival ? (item.departure?endMessage('실근무 누락','実働なし'):endMessage('퇴근 누락','退勤なし'))
       : item.departure?endMessage('출근 누락','出勤なし'):endMessage('출퇴근 누락','出退勤なし');
     const day=document.createElement('b');
@@ -104,22 +105,18 @@ function showRows(container,rows,future){
       input.placeholder='--:--';
       input.autocomplete='off';
       input.value=saved[key];
-      paintTime(input,saved[key]);
-      input.onfocus=()=>input.select();
-      input.oninput=()=>{
-        paintTime(input,saved[key]);
+      bindField(input,key);
+      return input;
+    }
+    function bindField(input,key){
+      bindTimeEvents(input,saved[key],key==='arrival'?1440:2880,blur=>commit(blur,input),()=>{
         arrival.setCustomValidity('');
         departure.setCustomValidity('');
+        if(arrival.value===saved.arrival && departure.value===saved.departure)return updateMark();
         row.classList.remove('applied');
         mark.textContent=endMessage('입력 중','編集中');
         reset.disabled=false;
-      };
-      input.onkeydown=e=>{
-        if(e.isComposing)return;
-        if(e.key==='Escape'){input.blur();draw();}
-        if(e.key==='Enter'){e.preventDefault();commit();}
-      };
-      return input;
+      },()=>draw());
     }
     const arrival=field('arrival',1),departure=field('departure',2);
     const type=document.createElement('select');
@@ -151,20 +148,23 @@ function showRows(container,rows,future){
       reset.onclick=()=>commit();
     }
     row.append(day,arrival,departure,type,status);
-    const minutes=shiftMinutes(item,item.edit);
     const full=type.value==='full';
     arrival.disabled=full || !!item.arrival || item.arrivalLocked===true;
     departure.disabled=full || !!item.departure || item.departureLocked===true;
-    reset.disabled=!item.edit && !(item.arrival && item.departure);
-    row.classList.toggle('applied',minutes!=null);
-    mark.textContent=minutes!=null?'✓ '+fmt(minutes):future && !item.edit?endMessage('기본 8h','既定 8h'):endMessage('미반영','未反映');
+    function updateMark(){
+      const minutes=shiftMinutes(item,item.edit);
+      reset.disabled=!item.edit && !(item.arrival && item.departure);
+      row.classList.toggle('applied',minutes!=null);
+      mark.textContent=minutes!=null?'✓ '+fmt(minutes):future && !item.edit?endMessage('기본 8h','既定 8h'):endMessage('미반영','未反映');
+    }
+    updateMark();
     if(type.value==='am')row.title=endMessage('13:30부터 근무 인정 · 유급 4시간','13:30以降の勤務 ＋ 有給4時間');
     if(type.value==='pm')row.title=endMessage('12:30까지 근무 인정 · 유급 4시간','12:30までの勤務 ＋ 有給4時間');
     if(type.value==='work'){
       const rest=item.rest ?? 60;
       row.title=endMessage('휴게 시간 ','休憩 ')+fmt(rest);
     }
-    function apply(edit){
+    function apply(edit,blur=false){
       if(busy)return false;
       item.edit=edit;
       if(data.card)chrome.runtime.sendMessage({kind:'edit',card:data.card,date:item.date,edit}).then(result=>{
@@ -172,20 +172,29 @@ function showRows(container,rows,future){
       }).catch(()=>{
         setMessage('status',endMessage('입력값을 저장하지 못했습니다.','入力内容を保存できませんでした。'));
       });
-      draw();
+      if(blur){
+        // Keep the next click or Tab target in the DOM during focus transfer.
+        saved=edit;
+        arrival.value=edit.arrival;
+        departure.value=edit.departure;
+        bindField(arrival,'arrival');
+        bindField(departure,'departure');
+        updateMark();
+      }
+      draw(blur);
       return true;
     }
-    function commit(){
+    function commit(blur=false,source){
       const edit={type:type.value,arrival:saved.arrival,departure:saved.departure};
       if(type.value==='half'){type.focus();return false;}
       if(type.value==='full')return apply(edit);
       for(const [key,input] of [['arrival',arrival],['departure',departure]]){
         const value=input.value.trim();
         input.setCustomValidity('');
-        if(!value){edit[key]='';continue;}
+        if(!value && input!==source){edit[key]='';continue;}
         const n=parseTimeInput(value);
         if(!Number.isFinite(n) || n>=(key==='arrival'?1440:2880)){
-          input.setCustomValidity(endMessage('0930 또는 09:30처럼 입력하세요.','0930 または 09:30 の形式で入力してください。'));
+          input.setCustomValidity(!Number.isFinite(n)?timeFormatError():endMessage('시각 범위를 확인하세요.','時刻の範囲を確認してください。'));
           input.reportValidity();
           return false;
         }
@@ -197,7 +206,8 @@ function showRows(container,rows,future){
         return false;
       }
       setMessage('status','');
-      if(!apply(edit))return false;
+      if(!apply(edit,blur))return false;
+      if(blur)return true;
       if(!edit.arrival || !edit.departure){
         const fields=container.children[rows.indexOf(item)+1].querySelectorAll('input');
         fields[edit.arrival?1:0]?.focus();
@@ -207,7 +217,7 @@ function showRows(container,rows,future){
     return row;
   }));
 }
-function draw(){
+function draw(keepRows=false){
   const {today,target}=data;
   const plan=todayPlan(data,savedEnd);
   // Older session snapshots included optional holiday rows.
@@ -215,7 +225,7 @@ function draw(){
   // Replace each day's existing credit, keeping the official total unchanged.
   const adjustment=(data.missing || []).reduce((sum,r)=>sum+(shiftMinutes(r,r.edit) ?? r.recorded)-r.recorded,0);
   const total=data.total+adjustment;
-  showMissing(adjustment);
+  showMissing(adjustment,keepRows);
   const at=new Date(data.updated);
   $('updated').textContent=wtText('마지막 새로고침')+' · '+at.getFullYear()+'.'+pad(at.getMonth()+1)+'.'+pad(at.getDate())+' '+pad(at.getHours())+':'+pad(at.getMinutes())+':'+pad(at.getSeconds());
   $('date').textContent=today.toLocaleDateString(wtLang==='ja'?'ja-JP':'ko-KR',{month:'long',day:'numeric',weekday:'long'});
@@ -227,9 +237,10 @@ function draw(){
   const yesterday=total-(data.notPast||0);
   $('monthBase').textContent=data.monthBase===null?'—':fmt(data.monthBase);
   const {credit,actual,remaining}=monthly({...data,total});
-  showFuture(f,actual);
+  showFuture(f,actual,keepRows);
   $('paidLeave').textContent=data.paidLeave==null?'—':data.paidLeave+wtText('일');
-  $('yesterdayHours').textContent=fmt(yesterday);
+  $('targetHours').textContent=fmt(target);
+  $('targetCalc').textContent=(target/480)+wtText('일')+' × 8:00';
   $('beforeCredit').textContent=fmt(total);
   $('monthActual').textContent=fmt(actual);
   $('leaveCount').textContent=leaveLabel(data);
@@ -486,6 +497,8 @@ chrome.storage.session.onChanged.addListener(changes=>{
 
 chrome.storage.local.onChanged.addListener(changes=>{
   if(!changes.plannedEnd)return;
-  savedEnd=changes.plannedEnd.newValue ?? null;
-  if(data)draw();
+  const next=changes.plannedEnd.newValue ?? null;
+  if(JSON.stringify(savedEnd)===JSON.stringify(next))return;
+  savedEnd=next;
+  if(data)draw(true);
 });

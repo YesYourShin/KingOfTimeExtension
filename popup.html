@@ -31,18 +31,18 @@
 <h2><span data-wt="월간">월간</span><small><span data-wt="남은 유급휴가">남은 유급휴가</span> <b id="paidLeave"></b></small></h2>
 <dl>
 <div class=""><dt><span data-wt="기준 근무시간">기준 근무시간</span></dt><dd class="calc" id="monthBaseCalc"><span data-wt="타임카드 기준">타임카드 기준</span></dd><dd id="monthBase"></dd></div>
-<div><dt data-wt="어제까지 근무 시간"></dt><dd class="calc"></dd><dd id="yesterdayHours"></dd></div>
+<div><dt data-wt="어제까지 기준 근무시간"></dt><dd class="calc" id="targetCalc"></dd><dd id="targetHours"></dd></div>
 <div><dt data-wt="실 근무 시간"></dt><dd class="calc"></dd><dd id="beforeCredit"></dd></div>
 <div class="credit"><dt id="leaveCount"></dt><dd id="credit"></dd></div>
 <div class=""><dt><span data-wt="실제 총 근무시간">실제 총 근무시간</span></dt><dd class="calc" id="monthActualCalc"></dd><dd id="monthActual"></dd></div>
 
 <div class=""><dt><span data-wt="필요 근무시간">필요 근무시간</span></dt><dd class="calc" id="monthRequiredCalc"></dd><dd id="monthRequired"></dd></div>
-<div class=""><dt><span data-wt="누적 차이">누적 차이</span></dt><dd class="calc" id="balanceCalc"></dd><dd id="balance"></dd></div>
+<div class=""><dt><span data-wt="누적 차분">누적 차분</span></dt><dd class="calc" id="balanceCalc"></dd><dd id="balance"></dd></div>
 </dl>
 <h2><span data-wt="오늘">오늘</span><a id="missingLink" href="#missing" hidden></a></h2>
 <dl>
-<div class=""><dt><span data-wt="오늘 증감">오늘 증감</span></dt><dd class="calc"></dd><dd id="todayDelta"></dd></div>
-<div class="projected"><dt><span data-wt="예상 누적 차이">예상 누적 차이</span></dt><dd class="calc" id="projectedCalc"></dd><dd id="projected"></dd></div>
+<div class=""><dt><span data-wt="근무시간 차분">근무시간 차분</span></dt><dd class="calc"></dd><dd id="todayDelta"></dd></div>
+<div class="projected"><dt><span data-wt="예상 누적 차분">예상 누적 차분</span></dt><dd class="calc" id="projectedCalc"></dd><dd id="projected"></dd></div>
 </dl>
 <section id="missing" hidden>
   <h2><span id="missingTitle"></span><small id="manualSum" aria-live="polite"></small></h2>
@@ -52,8 +52,8 @@
 <section id="future" hidden>
   <h2><span data-wt="내일부터"></span><small id="futureCount"></small></h2>
   <dl>
-    <div><dt data-wt="입력한 일정"></dt><dd class="calc"></dd><dd id="enteredMinutes"></dd></div>
-    <div><dt data-wt="월말 예상 합계"></dt><dd class="calc" id="forecastCalc"></dd><dd id="forecastTotal"></dd></div>
+    <div><dt data-wt="입력한 실 근무 시간"></dt><dd class="calc"></dd><dd id="enteredMinutes"></dd></div>
+    <div><dt data-wt="월말 예상 실 근무 시간 합계"></dt><dd class="calc" id="forecastCalc"></dd><dd id="forecastTotal"></dd></div>
     <div class="projected"><dt data-wt="월 기준 대비"></dt><dd class="calc" id="forecastDiffCalc"></dd><dd id="forecastDiff"></dd></div>
   </dl>
   <small id="futureHint"></small>
