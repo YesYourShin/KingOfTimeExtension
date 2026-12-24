@@ -39,7 +39,7 @@ const wtJa = {
   '실근무시간 (가상 계산)':'実働時間（仮計算）',
   '8.30 또는 8:30 형식으로 입력하세요 (분은 00~59)':'8.30 または 8:30 の形式で入力してください（分は00〜59）'
 };
-let wtLang='ko';
+let wtLang='ja';
 function wtText(key){
   return wtLang==='ja' ? wtJa[key] ?? key : key;
 }
@@ -50,10 +50,15 @@ function leaveLabel(d){
 function planCount(f){
   return wtLang==='ja'?'入力 '+f.entered+'日 · 未入力 '+f.defaults+'日':'입력 '+f.entered+'일 · 미입력 '+f.defaults+'일';
 }
+// An open tab can outlive its extension context. Chrome may throw before returning a Promise.
+async function wtCall(action){
+  if(!chrome.runtime?.id)throw Error('Extension context invalidated.');
+  return action();
+}
 async function bindLanguage(scope,render){
   const select=scope.querySelector('.wt-language');
   const apply=value=>{
-    wtLang=value==='ja'?'ja':'ko';
+    wtLang=value==='ko'?'ko':'ja';
     select.value=wtLang;
     scope.lang=wtLang;
     scope.querySelectorAll('[data-wt]').forEach(el=>{el.textContent=wtText(el.dataset.wt)});
@@ -64,7 +69,17 @@ async function bindLanguage(scope,render){
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local' && changes.language)apply(changes.language.newValue);
   });
-  select.onchange=()=>chrome.storage.local.set({language:select.value});
+  select.onchange=async()=>{
+    try{
+      await wtCall(()=>chrome.storage.local.set({language:select.value}));
+    }catch{
+      select.value=wtLang;
+      const message=scope.querySelector('.wt-error, #status');
+      if(message)message.textContent=wtLang==='ja'
+        ?'言語を保存できません。ページを再読み込みしてください。'
+        :'언어를 저장하지 못했습니다. 페이지를 새로고침하세요.';
+    }
+  };
 }
 
 // Shared by the timecard content script and the toolbar popup.
@@ -315,7 +330,7 @@ if(location.protocol==='https:'){
     const summary=document.createElement('section');
     summary.id='wt-month-summary';
     summary.innerHTML=`
-      <h5 class="htBlock-box_caption"><span data-wt="근무시간 요약">근무시간 요약</span> <select class="wt-language" aria-label="언어 / 言語"><option value="ko">한국어</option><option value="ja">日本語</option></select></h5>
+      <h5 class="htBlock-box_caption"><span data-wt="근무시간 요약">勤務時間サマリー</span> <select class="wt-language" aria-label="언어 / 言語"><option value="ja">日本語</option><option value="ko">한국어</option></select></h5>
 <div class="wt-grid"></div>`;
     if(daily) daily.before(summary);
     else document.querySelector('.htBlock-autoNewLineTable')?.after(summary);
@@ -414,18 +429,23 @@ if(location.protocol==='https:'){
       element.textContent=amount(minutes);
     }
     const error=document.createElement('small');
+    error.className='wt-error';
+    error.setAttribute('role','alert');
     error.style.color='#a32626';
     summary.append(error);
     chrome.storage.local.get('plannedEnd').then(result=>{plannedEnd=result.plannedEnd;update();});
     chrome.storage.local.onChanged.addListener(changes=>{
       if(changes.plannedEnd){plannedEnd=changes.plannedEnd.newValue;active?render(active):update();}
     });
+    function saveFailed(){
+      error.textContent=label('저장하지 못했습니다. 페이지를 새로고침하세요.','保存できません。ページを更新してください。');
+    }
     function send(item,edit){
       error.textContent='';
-      chrome.runtime.sendMessage({kind:'edit',card:cardLink,date:item.date,edit}).then(result=>{
+      wtCall(()=>chrome.runtime.sendMessage({kind:'edit',card:cardLink,date:item.date,edit})).then(result=>{
         if(!result)throw Error();
         render(result);
-      }).catch(()=>{error.textContent=label('저장하지 못했습니다. 페이지를 새로고침하세요.','保存できません。ページを更新してください。');});
+      }).catch(saveFailed);
     }
     function control(cell,node){
       node.classList.add('wt-virtual');
@@ -441,7 +461,8 @@ if(location.protocol==='https:'){
       return node;
     }
     function saveToday(next){
-      return next?chrome.storage.local.set({plannedEnd:next}):chrome.storage.local.remove('plannedEnd');
+      return wtCall(()=>next?chrome.storage.local.set({plannedEnd:next}):chrome.storage.local.remove('plannedEnd'))
+        .catch(saveFailed);
     }
     function todayField(key,plan){
       const input=document.createElement('input');
@@ -619,7 +640,7 @@ if(location.protocol==='https:'){
       const {today,...record}=source;
       record.updated=Date.now();
       render(record);
-      chrome.runtime.sendMessage({kind:'record',record,card:cardLink}).then(result=>{
+      wtCall(()=>chrome.runtime.sendMessage({kind:'record',record,card:cardLink})).then(result=>{
         if(!result)throw Error();
         render(result);
       }).catch(()=>{error.textContent=label('팝업과 연결하지 못했습니다. 페이지를 새로고침하세요.','ポップアップと同期できません。ページを更新してください。');});
